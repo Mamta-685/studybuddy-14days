@@ -1,9 +1,15 @@
+
 import streamlit as st
 
 from langchain_core.messages import HumanMessage, AIMessage
 
 from studybuddy.chat import create_history, chat
-from studybuddy.chains import study_chain, make_flashcards
+from studybuddy.chains import (
+    study_chain,
+    make_flashcards,
+    summarise_documents
+)
+from studybuddy.loaders import load_all
 
 
 # PAGE CONFIGURATION
@@ -13,87 +19,92 @@ st.set_page_config(
     page_icon="📚",
     layout="centered"
 )
-st.title("StudyBuddy")
 
+st.title("StudyBuddy")
 st.write("Your personal AI study assistant.")
-st.sidebar.title("study tools")
+
+
+# SIDEBAR STUDY TOOLS
+
+st.sidebar.title("Study Tools")
 
 topic = st.sidebar.text_input(
-    "enter a topic",
-    placeholder="e.g. python functions"
+    "Enter a topic",
+    placeholder="e.g. Python functions"
 )
 
-explain_button = st.sidebar.button("explain")
-flashcard_button = st.sidebar.button("flashcards")
+explain_button = st.sidebar.button("Explain")
+flashcard_button = st.sidebar.button("Flashcards")
+summarise_button = st.sidebar.button("Summarise my notes")
+
+
+# EXPLANATION
 
 if explain_button:
     if topic:
-        with st.spinner("preparing your explanation..."):
+        with st.spinner("Preparing your explanation..."):
             result = study_chain.invoke({
-                "topic" : topic,
-                "level" : "beginner"
+                "topic": topic,
+                "level": "beginner"
             })
 
-        st.subheader(f"explanation : {topic}")
+        st.subheader(f"Explanation: {topic}")
         st.write(result)
 
     else:
-        st.warning("please enter a topic first.")
+        st.warning("Please enter a topic first!")
 
-#Flashcards
+
+# FLASHCARDS
 
 if flashcard_button:
     if topic:
-        with st.spinner("creating your flashcards.."):
+        with st.spinner("Creating your flashcards..."):
             result = make_flashcards(topic)
 
         st.subheader(f"Flashcards: {topic}")
 
         for index, card in enumerate(result.cards, start=1):
-            with st.expander(f"Card {index}:; {card.question}"):
+            with st.expander(f"Card {index}: {card.question}"):
                 st.write(card.answer)
 
-else:
-    st.warning("Please enter a topic first!")
-    
-#------------ Initialize conversation history----------
+    else:
+        st.warning("Please enter a topic first!")
+
+
+# DOCUMENT SUMMARISATION
+
+if summarise_button:
+    with st.spinner("Reading and summarising your documents..."):
+
+        documents = load_all("data")
+
+        if documents:
+            summary = summarise_documents(documents)
+
+            st.subheader("Your Notes Summary")
+            st.write(summary)
+
+        else:
+            st.warning("No PDF or text documents found in data/.")
+
+
+# INITIALISE CONVERSATION HISTORY
+
 if "history" not in st.session_state:
     st.session_state.history = create_history()
-#-----------------------------------------------
 
-
-# if "messages" not in st.session_state:
-#     st.session_state.messages = []
 
 # DISPLAY PREVIOUS MESSAGES
+
 for message in st.session_state.history:
+
     if isinstance(message, HumanMessage):
         st.chat_message("user").write(message.content)
 
     elif isinstance(message, AIMessage):
         st.chat_message("assistant").write(message.content)
 
-
-# if prompt := st.chat_input("ask me anything you're studying"):
-#     st.session_state.messages.append(
-#         {"role": "user", "content": prompt}
-#     )
-
-#     st.chat_message("user").write(prompt)
-
-# llm = get_llm()
-
-# response = llm.invoke(
-#     st.session_state.messages
-# )
-
-# reply = response.content
-
-# st.session_state.messages.append(
-#     {"role": "assistant", "content": reply}
-# )
-
-# st.chat_message("assistant").write(reply)
 
 # CHAT INPUT
 
@@ -109,4 +120,3 @@ if prompt := st.chat_input("Ask me anything you're studying"):
     st.session_state.history = updated_history
 
     st.chat_message("assistant").write(reply)
-

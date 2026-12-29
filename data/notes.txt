@@ -1,0 +1,14 @@
+
+Large Language Models
+
+Large Language Models (LLMs) are AI models trained on large amounts of text data. They learn patterns in language and use those patterns to understand prompts and generate responses.
+
+LLMs can perform tasks such as answering questions, summarising documents, translating text and generating code.
+
+A language model processes text as tokens. Tokens can represent words, parts of words or individual characters. The model uses the context of previous tokens to predict what token should come next.
+
+LLMs have a context window, which is the amount of text they can process in a single interaction. Very long documents may exceed this limit.
+
+Document loaders help applications read external information. LangChain converts loaded content into Document objects containing page_content and metadata.
+
+Summarisation can use the stuff method, where all text is placed into one prompt, or map-reduce, where smaller sections are summarised separately before their summaries are combined.

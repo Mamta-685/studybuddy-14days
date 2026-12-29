@@ -23,6 +23,17 @@ As the challenge progresses, StudyBuddy will evolve from a simple LLM-powered as
 - n8n
 - NVIDIA NIMs
 
+## Application Screenshots
+
+### Chat
+![StudyBuddy Chat](screenshots/chat.png)
+
+### Explain
+![StudyBuddy Explain](screenshots/explain.png)
+
+### Flashcards
+![StudyBuddy Flashcards](screenshots/flashcards.png)
+
 ## Challenge
 
 14 Days of AI Agents  
