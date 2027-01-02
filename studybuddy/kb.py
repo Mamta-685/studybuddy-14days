@@ -1,3 +1,5 @@
+from langchain_chroma import Chroma
+from studybuddy.loaders import load_all
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_huggingface import HuggingFaceEmbeddings
 
@@ -16,3 +18,33 @@ def get_embeddings():
         model_name="sentence-transformers/all-MiniLM-L6-v2"
     )
     return embeddings
+
+def build_index():
+    store = Chroma(
+        collection_name="studybuddy",
+        embedding_function=get_embeddings(),
+        persist_directory="./chroma_db"
+    )
+
+    # Check whether the collection is empty
+    if not store.get(limit=1)["ids"]:
+        docs = load_all("data")
+        chunks = split_docs(docs)
+
+        store.add_documents(chunks)
+
+        print("knowledge base created successfully!")
+    else:
+        print("knowledge base already exists.!")
+
+    return store
+
+
+def get_retriever(k=4, search_type='similarity'):
+    store = build_index()
+
+    retriever = store.as_retriever(
+        search_type=search_type,
+        search_kwargs={"k":k}
+    )
+    return retriever
